@@ -2,10 +2,11 @@ var url = $request.url;
 var body = $response.body;
 
 if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) {
+    var obj = JSON.parse(body);
     var data = {
         code: 200,
         msg: "success",
-        reqId: crypto.randomUUID().replace(/-/g,""),
+        reqId: obj.reqId,
         data: {
             status: 4
         },
@@ -15,15 +16,19 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
     $done({ body: JSON.stringify(data) });
 
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/audioUrl/i.test(url)) {
+    var obj = JSON.parse(body);
     var MusicID = (url.match(/[?&]musicId=([^&]+)/i) || [])[1];
-    var reload = {
-        url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
-        headers: {
-            "User-Agent": "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
-        }
-    };
     function Audio(opt) {
+        opt = opt || {
+            url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+            }
+        };
         $httpClient.get(opt, function(error, response, data) {
+            if (error || !data) {
+                return $done({ body });
+            }
             var mobi = JSON.parse(data);
             if (mobi.data && mobi.data.ekey) {
                 opt.url = opt.url.replace("format=flac", "format=mp3");
@@ -32,7 +37,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             var data = {
                 code: 200,
                 msg: "success",
-                reqId: crypto.randomUUID().replace(/-/g,""),
+                reqId: obj.reqId,
                 data: {
                     audioUrl: mobi.data.url,
                     format: mobi.data.format,
@@ -48,7 +53,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             $done({ body: JSON.stringify(data) });
         });
     }
-    getAudio(reload);
+    Audio();
     
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/(ucenter\/users\/pub|ucenter\/users\/login)/i.test(url)) {
     var obj = JSON.parse(body);
