@@ -31,6 +31,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             }
             var mobi = JSON.parse(data);
             if (mobi.data && mobi.data.ekey) {
+                console.log("波点音乐\n触发加密格式降级为PM3格式播放");
                 opt.url = opt.url.replace("format=flac", "format=mp3");
                 return Audio(opt);
             }
