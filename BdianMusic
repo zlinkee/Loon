@@ -6,7 +6,7 @@
 response if ${url} ~= /^https:\/\/us\.l\.qq\.com\/exapp/i then response.json.jq(".data[].list[].img=\"\"|.data[].list[].img2=\"\"|.data[].list[].video=\"\"|.data[].list[].corporate_logo=\"\"|.data[].list[].app_download_info.applogo=\"\"|.data[].list[].ext.applogo=\"\"|.data[].list[].ext.applogo512=\"\"|.data[].list[].ext.alist[\"2025\"].aid.iconurl=\"\"|.data[].list[].floating_zone.image_url=\"\"")
 request if ${url} ~= /^http:\/\/log\.kuwo\.cn\/music\.yl\?encv=1/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/(?:advert\/earning\/app\/config|service\/conf\/all|service\/global\/config\/vipEnter|pay\/vip\/lowPriceText|service\/banner|advert\/free\/config|popup)/i then reject_dict(200)
-response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/global\/config\/scene/i then response.json.replace("data.showShopEntry", false)
+response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/global\/config\/scene/i then response.json.jq(".data.showShopEntry=false")
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/search\/topic\/word\/list/i then response.json.jq(".data.hotWord|=.[10:]|.data|=del(.kingKong,.searchFind,.hotTopic)")
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/play\/sound\/effect\/list/i then response.json.jq(".data.list[]|=(.vipType=\"free\"|.audition=0|.url=\"\"|del(.auditionMusic))")
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/home\/index/i then response.json.jq(".data.moduleList|=map(select(.id!=0 and .id!=6 and .id!=5 and .id!=9 and .id!=4 and .id!=13))")
