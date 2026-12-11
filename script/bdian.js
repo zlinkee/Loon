@@ -30,11 +30,14 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
                 return $done({ body });
             }
             var mobi = JSON.parse(data);
-            if (mobi.data && mobi.data.ekey) {
-                console.log("波点音乐\n触发加密格式降级为PM3格式播放");
+            if (mobi.code !== 200 || (mobi.data && mobi.data.ekey)) {
+                if (mobi.code !== 200) {
+                    console.log("波点音乐\n请求返还状态:" + mobi.code + "降级为MP3格式播放");
+                } else {
+                    console.log("波点音乐\nFLAC音源请求存在加密字段降级为MP3格式播放");
+                }
                 opt.url = opt.url.replace("format=flac", "format=mp3");
                 return Audio(opt);
-            }
             var data = {
                 code: 200,
                 msg: "success",
