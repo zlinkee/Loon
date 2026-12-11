@@ -38,6 +38,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
                 }
                 opt.url = opt.url.replace("format=flac", "format=mp3");
                 return Audio(opt);
+            }
             var data = {
                 code: 200,
                 msg: "success",
@@ -58,7 +59,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
         });
     }
     Audio();
-    
+   
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/(ucenter\/users\/pub|ucenter\/users\/login)/i.test(url)) {
     var obj = JSON.parse(body);
     if (obj.data) {
